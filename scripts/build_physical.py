@@ -130,6 +130,8 @@ def main():
         wire(M3,(px,ty),(tx,ty));via(V3,tx,ty,M3,M4)
         wire(M4,(tx,ty),(tx,edge))
         via(V3,tx,edge,M3,M4);via(V2,tx,edge,M2,M3)
+        # Metal3 landing pad meets the 0.144 um^2 minimum area.
+        rect(M3,tx-.20,edge-.20,tx+.20,edge+.20)
     # Make the supply extension reach cells at the left of x=250, too.
     # Power trunk geometry remains the same as the prior candidate.
     daccess={"A":(3.90,1.60),"TE_B":(3.27,1.60),"Z":(.985,2.45)}
@@ -178,9 +180,9 @@ def main():
         px,py=endpoints[net][0];rx=trunks[net]
         track([(px,py)],ty);wire(M3,(px,ty),(rx,ty));via(V3,rx,ty,M3,M4)
         wire(M4,(rx,min(bus_ys[net])),(rx,ty))
-    tie=place("sg13cmos5l_tielo",240,660)
+    tie=place("sg13cmos5l_tielo",240,657)
     # The tie cell shares the corresponding supply row extension only.
-    power_row(660,left=238)
+    power_row(657,left=238)
     for name,(kind,_) in pins.items():
         if kind=="OUTPUT" and name!="uo_out[0]":port_endpoint(name,"unused_low")
     track(endpoints["unused_low"]+[tie["L_LO"]],704)
