@@ -8,6 +8,10 @@ import gdstk
 
 TOP = "tt_um_polloxddd_alpha_omega"
 W,H=1724.16,710.64
+NX,NY=1200,400
+PITCH=1.0
+GRID_X0,GRID_Y0=350.0,50.0
+TAP_ROWS=(0,133,266,399)
 M1,M2,M3,M4=8,10,30,50
 V1,V2,V3=19,29,49
 def snap(x): return round(x/0.005)*0.005
@@ -90,7 +94,7 @@ def main():
     # Four physical tristate drivers and four physical sense buffers.
     # All enabled drivers carry the same bit, avoiding contradictory drive.
     for i in range(4):
-        macro("sg13cmos5l_ebufn_2",900+30*i,500,
+        macro("sg13cmos5l_ebufn_2",1560+30*i,500,
               {"A":"drive","TE_B":f"enable{i}","Z":f"mesh_r{i}","VDD":"VDPWR","VSS":"VGND"})
         macro("sg13cmos5l_buf_1",250+30*i,500,
               {"A":f"mesh_l{i}","X":f"sense{i}","VDD":"VDPWR","VSS":"VGND"})
@@ -101,14 +105,19 @@ def main():
     for name,net in [("ui_in[4]","drive"),("ui_in[5]","sel0"),("ui_in[6]","sel1"),("uo_out[0]","result")]:port_endpoint(name,net)
     for name,(kind,_) in pins.items():
         if kind=="OUTPUT" and name!="uo_out[0]":port_endpoint(name,"unused_low")
-    # Explicit physical mesh, 4x4, pitch 80 um; left and right endpoints
-    # connect through separate routes to the four receiver/driver cells.
-    xs=[450+80*i for i in range(4)];ys=[120+80*i for i in range(4)]
+    # Dense continuous Metal2 mesh. Keep access routes outside its x bounds.
+    # Four independently selected peripheral channels contact four rows on each edge.
+    xs=[GRID_X0+PITCH*i for i in range(NX)]
+    ys=[GRID_Y0+PITCH*i for i in range(NY)]
+    assert xs[-1]<1560 and ys[-1]<500 and xs[0]>344
+    assert all(0<=i<NY for i in TAP_ROWS)
     for x in xs: wire(M2,(x,ys[0]),(x,ys[-1]),.32)
     for y in ys: wire(M2,(xs[0],y),(xs[-1],y),.32)
-    for i,y in enumerate(ys):
+    for i,row in enumerate(TAP_ROWS):
+        y=ys[row]
         for side,x in [("l",xs[0]),("r",xs[-1])]:
             px,py=return_points[f"mesh_{side}{i}"]
+            assert (px<xs[0] if side=="l" else px>xs[-1]), (side,px)
             wire(M2,(px,py),(px,y));via(V2,px,y,M2,M3)
             wire(M3,(px,y),(x,y));via(V2,x,y,M2,M3)
     # Orthogonal routing: vertical M2 and unique horizontal M3 tracks.
@@ -123,7 +132,8 @@ def main():
         ps=endpoints[net]
         for x,y in ps:
             wire(M2,(x,y),(x,ty));via(V2,x,ty,M2,M3)
-        wire(M3,(min(x for x,y in ps),ty),(rx,ty))
+        # Span every endpoint, including drivers relocated right of the power rail.
+        wire(M3,(min([rx]+[x for x,y in ps]),ty),(max([rx]+[x for x,y in ps]),ty))
         via(V3,rx,ty,M3,M4,upper_pad=False)
     # Remove unrelated library cells from output, keep only referenced cells.
     output=gdstk.Library(unit=1e-6,precision=1e-9)
@@ -136,5 +146,5 @@ def main():
         out += [f"  PIN {name}",f"    DIRECTION {kind} ;",f"    USE {use} ;","    PORT","      LAYER Metal4 ;","      RECT "+" ".join(f"{v:.3f}" for v in box)+" ;","    END",f"  END {name}"]
     out += [f"END {TOP}","END LIBRARY"]
     Path("lef/"+TOP+".lef").write_text("\n".join(out)+"\n")
-    print(json.dumps({"physical_standard_cells":10,"mesh_nodes":16,"mesh_edges":24,"external_signal_pins":43,"converter_bits":1,"status":"unverified candidate"},indent=2))
+    print(json.dumps({"physical_standard_cells":10,"mesh_nodes":NX*NY,"mesh_edges":2*NX*NY-NX-NY,"mesh_squares":(NX-1)*(NY-1),"mesh_columns":NX,"mesh_rows":NY,"pitch_um":PITCH,"tap_rows":TAP_ROWS,"input_channels":4,"output_channels":4,"external_signal_pins":43,"converter_bits":1,"status":"unverified candidate"},indent=2))
 if __name__=="__main__":main()

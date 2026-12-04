@@ -3,7 +3,7 @@ project:
   title:        "ALPHA OMEGA physical prototype"      # Project title
   author:       "PolloXDDD"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "4 x 4 physical mesh with binary excitation and threshold readout"      # One line description of what your project does
+  description:  "1200 x 400 physical mesh with four binary drive and sense channels"      # One line description of what your project does
   language:     "Analog" # other examples include Verilog, Amaranth, VHDL, etc
   clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
 
