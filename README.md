@@ -1,42 +1,29 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg)
+# ALPHA OMEGA GRID
 
-# Tiny Tapeout Custom GDS / Analog Project Template
+Experimental mixed-signal mesh targeting Tiny Tapeout TTIHP27a / IHP SG13CMOS5L, custom GDS, 8x4 tiles, zero external analog pins.
 
-- [Read the documentation for project](docs/info.md)
+## Target architecture
 
-## What is Tiny Tapeout?
+1500 columns x 600 rows at 1 um pitch; 900,000 vertices, 1,797,900 nearest-neighbor edges, 898,501 square faces. Right edge has 600 injection channels; left edge has 600 sense channels. The two edge selectors are independently addressable. The target is scanned input/output, not simultaneous 600-channel analog access. USB is on the external controller, not the chip.
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital designs manufactured on a real chip.
+The generator draws the actual continuous Metal2 mesh as overlapping orthogonal metal strips. These are one electrically connected conductor; finite sheet resistance, parasitic capacitance, the source impedance and return path determine measurable behavior. A normal ideal-net LVS extractor may collapse all intersections to one net; extracted distributed RC is required.
 
-To learn more and get started, visit https://tinytapeout.com.
+## Current implementation status
 
-## Custom GDS and analog projects
+- Physical **mesh core** GDS and CSV of 1200 edge contact coordinates, generated in Actions.
+- Digital serial address controller RTL and testbench. Frame MSB first: 10-bit right address, 10-bit left address, 8-bit DAC code. Clock on clk; ui[0] data, ui[2] shift enable, ui[1] latch. Valid address reported on uo[0].
+- **Not yet implemented:** transistor-level analog switching banks and physical layout, DAC, ADC, return/reference circuitry, complete macro GDS/LEF, power routing, extraction and DRC/LVS. The top-level RTL explicitly does not report ADC data. No fabricated measurements or readiness claim.
 
-This template is for projects where you draw the layout yourself (e.g. in Magic or KLayout) and submit the GDS and LEF files, with or without analog pins.
+The Actions workflow generates and checks geometry, runs the controller test, and uploads the core artifact. Official Tiny Tapeout precheck is gated on complete integrated top-level GDS/LEF and integration manifest. Do not create the manifest until real integration exists.
 
-The template targets the IHP SG13CMOS5L PDK by default. To target IHP SG13G2 instead, change `pdk` in [.github/workflows/gds.yaml](.github/workflows/gds.yaml) to `ihp-sg13g2`.
+## Run
 
-If your design uses analog pins, set `analog_pins` in [info.yaml](info.yaml) and uncomment the `ua` port in [src/project.v](src/project.v). Otherwise, keep `analog_pins: 0` and leave the `ua` port commented out.
+    python -m pip install gdstk
+    python scripts/generate_grid.py --out build/grid
+    iverilog -g2012 -s tb -o build/grid/control_tb src/project.v test/control_tb.v
+    vvp build/grid/control_tb
 
-For specifications and instructions, see the [analog specs page](https://tinytapeout.com/specs/analog/).
+## References
 
-## Enable GitHub actions to build the results page
-
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
-
-## Resources
-
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+- https://tinytapeout.com/specs/analog/
+- https://github.com/TinyTapeout/tt-support-tools/blob/main/tech/ihp-sg13cmos5l/def/tt_block_8x4_pgvdd.def

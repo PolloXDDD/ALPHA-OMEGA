@@ -6,19 +6,49 @@ on:
 
 jobs:
   gds:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
+    outputs:
+      integrated: ${{ steps.integration.outputs.ready }}
     steps:
       - name: checkout repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           submodules: recursive
 
+      - name: Install geometry and RTL tools
+        run: |
+          python -m pip install gdstk
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+      - name: Generate physical grid and verify geometry
+        run: python scripts/generate_grid.py --out build/grid
+      - name: Test digital addressing
+        run: |
+          iverilog -g2012 -s tb -o build/grid/control_tb src/project.v test/control_tb.v
+          vvp build/grid/control_tb
+      - name: Upload experimental mesh artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: alpha-omega-grid-core
+          path: build/grid/
+      - name: Check physical integration
+        id: integration
+        shell: bash
+        run: |
+          top=tt_um_polloxddd_alpha_omega
+          if [[ -f "gds/$top.gds" && -f "lef/$top.lef" && -f integration/physical-complete.json ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Core geometry and RTL only. Full mixed-signal layout is not integrated; official precheck skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Read top module name
         id: top_module
         run: |
           echo TOP_MODULE=`yq '.project.top_module' info.yaml` | tee $GITHUB_OUTPUT
 
       - name: Create and publish the GDS artifact
+        if: steps.integration.outputs.ready == 'true'
         uses: TinyTapeout/tt-gds-action/custom_gds@ttihp27a
         with:
           top_module: ${{ steps.top_module.outputs.TOP_MODULE }}
@@ -29,14 +59,16 @@ jobs:
 
   precheck:
     needs: gds
-    runs-on: ubuntu-26.04
+    if: needs.gds.outputs.integrated == 'true'
+    runs-on: ubuntu-24.04
     steps:
       - name: Run Tiny Tapeout Precheck
         uses: TinyTapeout/tt-gds-action/precheck@ttihp27a
 
   viewer:
     needs: gds
-    runs-on: ubuntu-26.04
+    if: needs.gds.outputs.integrated == 'true'
+    runs-on: ubuntu-24.04
     permissions:
       pages: write      # to deploy to Pages
       id-token: write   # to verify the deployment originates from an appropriate source
