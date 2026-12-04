@@ -155,6 +155,13 @@ def main():
                     "mesh_x_um":tx,"mesh_y_um":ys[-1] if side=="input" else ys[0],
                     "cell":"sg13cmos5l_ebufn_2"})
             for slot in range(SLOTS-1):
+                # NW.b: the PDK ebufn NWell ends at slot x+19.44 and
+                # the next dfrbp NWell begins at x+19.76. The 0.32 um
+                # same-VDD gap violates the 0.62 um minimum spacing.
+                # Bridge the full shared well height with 0.14 um overlap
+                # on both ends. Do not bridge between supply domains/rows.
+                bx=GRID_X0+slot*SLOT_PITCH
+                rect(31,bx+19.30,y+1.75,bx+19.90,y+4.17)
                 track([row[slot][0]["Q"],row[slot+1][0]["D"]],y+5)
             bus("in_clk" if side=="input" else "out_clk",[ff["CLK"] for ff,b in row],y+8)
             bus("reset",[ff["RESET_B"] for ff,b in row],y+9)
@@ -187,6 +194,8 @@ def main():
         if kind=="OUTPUT" and name!="uo_out[0]":port_endpoint(name,"unused_low")
     track(endpoints["unused_low"]+[tie["L_LO"]],704)
     assert len(instances)==4*CHANNELS+1
+    assert 2*BANKS*(SLOTS-1)==2360
+    print("NW.b same-VDD well gap bridges:",2*BANKS*(SLOTS-1))
     for side in ("input","output"):
         contacts=[a["column"] for a in access_manifest if a["side"]==side]
         assert sorted(contacts)==list(range(NX)), "Missing or duplicate edge contact"
