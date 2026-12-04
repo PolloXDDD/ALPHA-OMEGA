@@ -75,6 +75,13 @@ def main():
             # rectangle that can accommodate a via.
             bx=max(boxes,key=lambda z: (min(z[2]-z[0],z[3]-z[1])>=.21,(z[2]-z[0])*(z[3]-z[1])))
             xx=snap(x+(bx[0]+bx[2])/2);yy=snap(y+(bx[1]+bx[3])/2)
+            # M2.b: official precheck requires 0.21 um clearance.
+            # Shift access centers within their original Metal1 pin rectangles
+            # to separate S0/A0 and A1/A2 vertical Metal2 tracks.
+            if name == "sg13cmos5l_mux4_1":
+                access_x = {"S0": .875, "A0": 1.450, "A2": 3.950}
+                if pname in access_x:
+                    xx = snap(x + access_x[pname])
             via(V1,xx,yy,M1,M2,lower_pad=False)
             if net.startswith("mesh_"):
                 return_points[net]=(xx,yy)
