@@ -1,7 +1,7 @@
 # Tiny Tapeout project information
 project:
   title:        "ALPHA OMEGA GRID"      # Project title
-  author:       ""      # Your name
+  author:       "PolloXDDD"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
   description:  "Experimental 1500 x 600 resistive mesh with digitally addressed edge channels"      # One line description of what your project does
   language:     "Analog" # other examples include Verilog, Amaranth, VHDL, etc

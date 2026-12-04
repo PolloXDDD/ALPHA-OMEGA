@@ -1,0 +1,35 @@
+name: Experimental core DRC
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  core-drc:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: IHP-GmbH/IHP-Open-PDK
+          ref: e73adb4045731ddec21634146d536380057f6a26
+          path: pdk
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y klayout
+          python -m pip install gdstk klayout
+          klayout -b -v
+      - name: Generate core
+        run: python scripts/generate_grid.py --out build/grid
+      - name: Run official IHP DRC on experimental core only
+        run: |
+          python pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/drc/run_drc.py --path build/grid/alpha_omega_grid_core.gds --topcell ALPHA_OMEGA_GRID_CORE --run_dir build/core-drc
+      - name: Archive actual DRC reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: experimental-core-drc
+          path: build/core-drc/
+          if-no-files-found: warn

@@ -19,13 +19,15 @@ jobs:
         run: |
           python -m pip install gdstk
           sudo apt-get update
-          sudo apt-get install -y iverilog
+          sudo apt-get install -y iverilog ngspice
       - name: Generate physical grid and verify geometry
         run: python scripts/generate_grid.py --out build/grid
       - name: Test digital addressing
         run: |
           iverilog -g2012 -s tb -o build/grid/control_tb src/project.v test/control_tb.v
           vvp build/grid/control_tb
+      - name: Simulate reduced mixed-signal reference
+        run: python scripts/analog_reference.py --out build/grid/reference --run
       - name: Upload experimental mesh artifacts
         uses: actions/upload-artifact@v4
         with:

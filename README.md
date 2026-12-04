@@ -27,3 +27,7 @@ The Actions workflow generates and checks geometry, runs the controller test, an
 
 - https://tinytapeout.com/specs/analog/
 - https://github.com/TinyTapeout/tt-support-tools/blob/main/tech/ihp-sg13cmos5l/def/tt_block_8x4_pgvdd.def
+
+## Mixed-signal reference and core DRC
+
+The behavioral ngspice reference exercises independent input and output switch banks, an ideal 8-bit DAC voltage source, resistive return/load, distributed R/C assumptions and ideal 8-bit quantization. CI runs a 16x16 model; larger sizes can be specified with --nx and --ny. These are hypothetical parameters, not extracted parasitics or physical converters. The separate core DRC workflow calls the pinned official SG13CMOS5L KLayout rule runner on the bare mesh, not the complete chip. Its reports may contain violations or tool errors. Full macro LVS, PEX, LEF and physical ADC/DAC/MUX remain blocked until a real integrated layout exists.
