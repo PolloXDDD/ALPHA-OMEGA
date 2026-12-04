@@ -1,9 +1,9 @@
 # Tiny Tapeout project information
 project:
-  title:        "ALPHA OMEGA physical prototype"      # Project title
+  title:        "ALPHA OMEGA transverse access"      # Project title
   author:       "PolloXDDD"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "1200 x 400 physical mesh with four binary drive and sense channels"      # One line description of what your project does
+  description:  "1200 x 400 mesh with 64 transverse scan-selected contacts per edge"      # One line description of what your project does
   language:     "Analog" # other examples include Verilog, Amaranth, VHDL, etc
   clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
 
@@ -25,13 +25,13 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "RIGHT_0_ENABLE_N"
-  ui[1]: "RIGHT_1_ENABLE_N"
-  ui[2]: "RIGHT_2_ENABLE_N"
-  ui[3]: "RIGHT_3_ENABLE_N"
+  ui[0]: "INPUT_SCAN_CLOCK"
+  ui[1]: "OUTPUT_SCAN_CLOCK"
+  ui[2]: "INPUT_SCAN_DATA"
+  ui[3]: "OUTPUT_SCAN_DATA"
   ui[4]: "BINARY_DRIVE"
-  ui[5]: "LEFT_SELECT_0"
-  ui[6]: "LEFT_SELECT_1"
+  ui[5]: "READ_DISABLE"
+  ui[6]: ""
   ui[7]: ""
 
   # Outputs

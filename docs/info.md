@@ -1,3 +1,3 @@
-# ALPHA OMEGA physical prototype
+# ALPHA OMEGA transverse access
 
-1200x400 Metal2 mesh (480,000 nodes; four accessible contacts per edge) with physical binary drivers and threshold receivers. Experimental one-bit version, not the target multi-bit converter. Use ui[0..3] active-low source selects, ui[4] drive, ui[5..6] receiver address, uo[0] readout. Official verification is pending.
+Experimental 1200x400 physical mesh with 64 selectable physical contacts per long edge. Independent one-hot scan chains. ui[0]/ui[1] input/output scan clocks; ui[2]/ui[3] data; ui[4] binary excitation; ui[5] read disable; rst_n clears both chains; uo[0] binary threshold result. Hold read disable high during loading. Not a multibit converter or fully addressable 1200-channel implementation. Physical verification pending.
