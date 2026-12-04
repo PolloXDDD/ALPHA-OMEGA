@@ -4,4 +4,4 @@ Experimental 1500 x 600 metal mesh, 32 tiles. Input channels along the right edg
 
 ## How to test
 
-Run the GDS workflow for the mesh core geometry and RTL address test. See README for protocol. The current core is not a fabrication-ready macro and does not produce measured ADC values.
+The official GDS workflow packages the integrated GDS and LEF once supplied. See README for the standalone core generator and protocol. The current core is not a fabrication-ready macro and does not produce measured ADC values.
