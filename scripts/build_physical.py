@@ -115,15 +115,16 @@ def main():
         base=tx-15
         ff_top.append(place("sg13cmos5l_dfrbp_1",base,630))
         ff_bottom.append(place("sg13cmos5l_dfrbp_1",base,70))
-        daccess={"A":(3.90,1.60),"TE_B":(3.27,1.60),"Z":(1.0,2.45)}
+        daccess={"A":(3.90,1.60),"TE_B":(3.27,1.60),"Z":(.985,2.45)}
         drivers.append(place("sg13cmos5l_ebufn_2",base+14,575,daccess))
         receivers.append(place("sg13cmos5l_ebufn_2",base+14,120,daccess))
         read_gates.append(place("sg13cmos5l_or2_1",base+3.3,90,
-                                {"A":(1.13,1.765),"B":(.82,2.25),"X":(2.025,2.8)}))
+                                {"A":(1.13,1.765),"B":(.96,2.52),"X":(2.025,2.8)}))
         # Top edge driver output meets its selected Metal2 column directly.
         dx,dy=drivers[-1]["Z"]
-        assert abs(dx-tx)<.001
-        wire(M2,(dx,dy),(tx,ys[-1]))
+        assert abs(dx-tx)<.025
+        wire(M2,(dx,dy),(dx,ys[-1]))
+        wire(M2,(dx,ys[-1]),(tx,ys[-1]))
         # Bottom edge connects to the actual receiver input via local track.
         track([receivers[-1]["A"],(tx,ys[0])],135)
         track([ff_top[-1]["Q_N"],drivers[-1]["TE_B"]],610)
