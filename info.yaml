@@ -3,7 +3,7 @@ project:
   title:        "ALPHA OMEGA transverse access"      # Project title
   author:       "PolloXDDD"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "1200 x 400 mesh with 64 transverse scan-selected contacts per edge"      # One line description of what your project does
+  description:  "1200 x 81 mesh with 1200 scan-selected physical contacts per edge"      # One line description of what your project does
   language:     "Analog" # other examples include Verilog, Amaranth, VHDL, etc
   clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
 
@@ -30,7 +30,7 @@ pinout:
   ui[2]: "INPUT_SCAN_DATA"
   ui[3]: "OUTPUT_SCAN_DATA"
   ui[4]: "BINARY_DRIVE"
-  ui[5]: "READ_DISABLE"
+  ui[5]: ""
   ui[6]: ""
   ui[7]: ""
 
