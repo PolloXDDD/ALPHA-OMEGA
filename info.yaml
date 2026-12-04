@@ -1,9 +1,9 @@
 # Tiny Tapeout project information
 project:
-  title:        "ALPHA OMEGA GRID"      # Project title
+  title:        "ALPHA OMEGA physical prototype"      # Project title
   author:       "PolloXDDD"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Experimental 1500 x 600 resistive mesh with digitally addressed edge channels"      # One line description of what your project does
+  description:  "4 x 4 physical mesh with binary excitation and threshold readout"      # One line description of what your project does
   language:     "Analog" # other examples include Verilog, Amaranth, VHDL, etc
   clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
 
@@ -25,18 +25,18 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "SHIFT_DATA"
-  ui[1]: "LATCH"
-  ui[2]: "SHIFT_ENABLE"
-  ui[3]: ""
-  ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
+  ui[0]: "RIGHT_0_ENABLE_N"
+  ui[1]: "RIGHT_1_ENABLE_N"
+  ui[2]: "RIGHT_2_ENABLE_N"
+  ui[3]: "RIGHT_3_ENABLE_N"
+  ui[4]: "BINARY_DRIVE"
+  ui[5]: "LEFT_SELECT_0"
+  ui[6]: "LEFT_SELECT_1"
   ui[7]: ""
 
   # Outputs
-  uo[0]: "ADDRESS_VALID"
-  uo[1]: "ADC_VALID (not yet implemented)"
+  uo[0]: "THRESHOLD_READOUT"
+  uo[1]: ""
   uo[2]: ""
   uo[3]: ""
   uo[4]: ""

@@ -13,6 +13,22 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Fetch actual IHP PDK cells
+        uses: actions/checkout@v4
+        with:
+          repository: IHP-GmbH/IHP-Open-PDK
+          ref: e73adb4045731ddec21634146d536380057f6a26
+          path: pdk
+      - name: Fetch official pin template
+        uses: actions/checkout@v4
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: 53ac72e47ea11d042505263ca35e0a7683d12a86
+          path: tt-template
+      - name: Generate physical layout and LEF
+        run: |
+          python -m pip install gdstk
+          python scripts/build_physical.py --pdk pdk --def-file tt-template/tech/ihp-sg13cmos5l/def/tt_block_8x4_pgvdd.def
       - name: Read top module name
         id: top_module
         run: |

@@ -1,7 +1,3 @@
-# ALPHA OMEGA GRID
+# ALPHA OMEGA physical prototype
 
-Experimental 1500 x 600 metal mesh, 32 tiles. Input channels along the right edge, output channels along the left. Digital addressing is implemented in RTL; the physical ADC, DAC and analog switch banks are not yet integrated.
-
-## How to test
-
-The official GDS workflow packages the integrated GDS and LEF once supplied. See README for the standalone core generator and protocol. The current core is not a fabrication-ready macro and does not produce measured ADC values.
+4x4 Metal2 mesh with physical binary drivers and threshold receivers. Experimental one-bit version, not the target multi-bit converter. Use ui[0..3] active-low source selects, ui[4] drive, ui[5..6] receiver address, uo[0] readout. Official verification is pending.
